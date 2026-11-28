@@ -1508,7 +1508,7 @@
                 </div>
             </div>
             <div id="tab-security" class="tab-content">
-                <h1 class="page-title"><i data-lucide="shield-check"></i> Security & Bans</h1>
+                <h1 class="page-title"><i data-lucide="shield-check"></i> Security</h1>
                 <div style="grid-template-columns: 1fr 1fr; display: grid; gap: 2rem;">
                     <section>
                         <h2>Ban Address or Range</h2>
@@ -1557,6 +1557,7 @@
                         </div>
                     </section>
                 </div>
+
 
                 <div style="grid-template-columns: 1fr 1fr; display: grid; gap: 2rem; margin-top: 2rem;">
                     <section>
@@ -1619,22 +1620,6 @@
                                     </tr>
                                 </thead>
                                 <tbody id="authFailsBody"></tbody>
-                            </table>
-                        </div>
-                    </section>
-                    <section>
-                        <h2>Top Connection Scanners (404s)</h2>
-                        <div class="card" style="padding: 0; overflow: hidden;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>IP Address</th>
-                                        <th>Hits</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="scannersBody"></tbody>
                             </table>
                         </div>
                     </section>
@@ -2143,7 +2128,6 @@
             if (window.location.hash !== '#tab-security') return;
             fetch('/admin/security-stats').then(r => r.json()).then(data => {
                 const authBody = document.getElementById('authFailsBody');
-                const scanBody = document.getElementById('scannersBody');
 
                 let authHtml = '';
                 data.auth_fails.forEach(s => {
@@ -2152,12 +2136,6 @@
                 });
                 authBody.innerHTML = authHtml || '<tr><td colspan="4" style="text-align:center; padding:1rem">No auth failures recorded.</td></tr>';
 
-                let scanHtml = '';
-                data.scanners.forEach(s => {
-                    const status = s.locked ? `<span style="color:var(--danger); font-weight:bold">LOCKED (${s.expires_in})</span>` : 'Active';
-                    scanHtml += `<tr><td>${s.ip}</td><td>${s.count}</td><td>${status}</td><td><form action="/admin/clear-scan-lockout" method="POST" onsubmit="return submitForm(event, false)"><input type="hidden" name="csrf" value="${csrfToken}"><input type="hidden" name="ip" value="${s.ip}"><button class="btn btn-sm btn-outline">CLEAR</button></form></td></tr>`;
-                });
-                scanBody.innerHTML = scanHtml || '<tr><td colspan="4" style="text-align:center; padding:1rem">No scanning attempts recorded.</td></tr>';
 
                 setTimeout(fetchSecurityStats, 2000);
             });

@@ -1178,7 +1178,7 @@ paths:
     get:
       tags: [Security]
       summary: List whitelisted IPs
-      description: When non-empty, only these IPs can connect. Requires superadmin.
+      description: Addresses exempt from authentication lockouts. Requires superadmin.
       security:
         - session: []
         - bearer: []

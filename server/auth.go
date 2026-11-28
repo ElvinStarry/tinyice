@@ -15,11 +15,6 @@ import (
 	"go.uber.org/zap"
 )
 
-type scanAttempt struct {
-	Count     int
-	Paths     map[string]bool
-	LockoutBy time.Time
-}
 
 type authAttempt struct {
 	Count     int
@@ -133,38 +128,6 @@ func (s *Server) recordAuthSuccess(ip string) {
 	delete(s.authAttempts, ip)
 }
 
-func (s *Server) recordScanAttempt(ip, path string) {
-	if s.isWhitelisted(ip) {
-		return
-	}
-	s.scanAttemptsMu.Lock()
-	defer s.scanAttemptsMu.Unlock()
-
-	attempt, exists := s.scanAttempts[ip]
-	if !exists {
-		attempt = &scanAttempt{Paths: make(map[string]bool)}
-		s.scanAttempts[ip] = attempt
-	}
-
-	attempt.Paths[path] = true
-	attempt.Count++
-
-	// Require a large spread of distinct 404 paths before locking an IP
-	// out: real vuln scanners probe dozens of unrelated paths, whereas a
-	// legitimate listener reconnecting to an offline mount hits the same
-	// path repeatedly. Counting distinct paths rather than raw hits stops
-	// well-behaved clients from tripping the lockout.
-	if len(attempt.Paths) >= 25 {
-		attempt.LockoutBy = time.Now().Add(15 * time.Minute)
-		logger.L.Warnf("IP %s locked out for 15 minutes after %d distinct 404 paths (likely scanner)", ip, len(attempt.Paths))
-		s.dispatchWebhook("security_lockout", map[string]interface{}{
-			"ip":      ip,
-			"reason":  "connection_scanning",
-			"until":   attempt.LockoutBy.Format(time.RFC3339),
-			"details": fmt.Sprintf("%d distinct 404 paths", len(attempt.Paths)),
-		})
-	}
-}
 
 func hashToken(raw string) string {
 	h := sha256.Sum256([]byte(raw))
@@ -306,7 +269,7 @@ func stripPort(addr string) string {
 // directly, while still giving sensible behaviour behind a reverse proxy.
 //
 // Every place that answers "which client is this?" — audit log, auth log,
-// rate limiting, bans, scan detection, listener geo — must go through here.
+// rate limiting, bans, listener geo — must go through here.
 // Reading RemoteAddr directly behind a reverse proxy records the proxy for
 // every request, which both blinds the audit trail and makes one abusive
 // client lock out everyone sharing the proxy.
@@ -376,8 +339,8 @@ func (s *Server) isWhitelisted(ipStr string) bool {
 
 	// Loopback is only whitelisted when TrustedProxies is empty — otherwise
 	// the server is behind a reverse proxy and "the connection came from
-	// localhost" is the norm, which would silently disable scan detection
-	// and rate limiting for every client.
+	// localhost" is the norm, which would silently disable rate limiting
+	// for every client.
 	if ip.IsLoopback() && len(s.Config.TrustedProxies) == 0 {
 		return true
 	}
@@ -472,39 +435,22 @@ func (s *Server) isBanned(ipStr string) bool {
 		return false
 	}
 	host := stripPort(ipStr)
-
-	s.authAttemptsMu.Lock()
-	if att, ok := s.authAttempts[host]; ok && time.Now().Before(att.LockoutBy) {
-		s.authAttemptsMu.Unlock()
-		return true
-	}
-	s.authAttemptsMu.Unlock()
-
-	s.scanAttemptsMu.Lock()
-	if att, ok := s.scanAttempts[host]; ok && time.Now().Before(att.LockoutBy) {
-		s.scanAttemptsMu.Unlock()
-		return true
-	}
-	s.scanAttemptsMu.Unlock()
-
 	ip := net.ParseIP(host)
 	if ip == nil {
 		return false
 	}
-
 	for _, banned := range s.Config.BannedIPs {
 		if strings.Contains(banned, "/") {
-			_, ipnet, err := net.ParseCIDR(banned)
-			if err == nil && ipnet.Contains(ip) {
+			if _, network, err := net.ParseCIDR(banned); err == nil && network.Contains(ip) {
 				return true
 			}
-		}
-		if banned == host {
+		} else if parsed := net.ParseIP(banned); parsed != nil && parsed.Equal(ip) {
 			return true
 		}
 	}
 	return false
 }
+
 
 func (s *Server) getSourcePassword(mount string) (string, bool) {
 	for _, user := range s.Config.Users {

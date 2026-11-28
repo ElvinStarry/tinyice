@@ -19,33 +19,25 @@ import (
 	"golang.org/x/crypto/acme/autocert"
 )
 
-type BannedListener struct {
+type bannedListener struct {
 	net.Listener
 	s *Server
 }
 
-func (l *BannedListener) Accept() (net.Conn, error) {
+func (l *bannedListener) Accept() (net.Conn, error) {
 	for {
 		conn, err := l.Listener.Accept()
 		if err != nil {
 			return nil, err
 		}
-		remoteAddr := conn.RemoteAddr().String()
-		// A trusted reverse proxy carries every client's traffic, so
-		// dropping it at the TCP level would take the whole site down.
-		// Bans behind a proxy are enforced per-request in the handlers,
-		// where X-Forwarded-For is available.
-		if l.s.isTrustedProxy(remoteAddr) {
-			return conn, nil
-		}
-		if l.s.isBanned(remoteAddr) {
-			logger.L.Warnw("Dropping connection from banned IP at TCP level", "ip", remoteAddr)
+		if !l.s.isTrustedProxy(conn.RemoteAddr().String()) && l.s.isBanned(conn.RemoteAddr().String()) {
 			conn.Close()
 			continue
 		}
 		return conn, nil
 	}
 }
+
 
 // protocolSniffer allows multiplexing TLS and plain HTTP on the same port
 type protocolSniffer struct {
@@ -208,7 +200,7 @@ func (s *Server) listenWithReuse(network, address string) (net.Listener, error) 
 	if err != nil {
 		return nil, err
 	}
-	return &BannedListener{ln, s}, nil
+	return &bannedListener{Listener: ln, s: s}, nil
 }
 
 // checkPortInUse probes whether another process is already listening on the given port.
@@ -441,20 +433,3 @@ func (s *Server) startHealthCheck() {
 	}()
 }
 
-func (s *Server) startJanitor() {
-	go func() {
-		ticker := time.NewTicker(1 * time.Hour)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-s.done:
-				return
-			case <-ticker.C:
-				s.scanAttemptsMu.Lock()
-				s.scanAttempts = make(map[string]*scanAttempt)
-				s.scanAttemptsMu.Unlock()
-				logger.L.Debug("Janitor: Cleared scan counters")
-			}
-		}
-	}()
-}

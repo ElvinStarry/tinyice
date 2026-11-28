@@ -26,7 +26,6 @@ func newAutoDJTestServer(t *testing.T, djs ...*config.AutoDJConfig) *Server {
 		Relay:        relay.NewRelay(false, nil),
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	s.StreamerM = relay.NewStreamerManager(s.Relay, s.Config, nil)
 	s.sessions["sid"] = &session{User: admin, CSRFToken: "tok", CreatedAt: time.Now(),

@@ -26,7 +26,6 @@ func TestMutatingHandlersRefuseGETWithSessionCookie(t *testing.T) {
 		},
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	s.sessions["sid1"] = &session{User: admin, CSRFToken: "tok", CreatedAt: time.Now(),
 		ExpiresAt: time.Now().Add(time.Hour), LastSeen: time.Now()}
@@ -78,7 +77,6 @@ func TestMutatingHandlersRefuseBasicAuthWithoutACSRFToken(t *testing.T) {
 		},
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 
 	r := httptest.NewRequest(http.MethodPost, "/admin/add-user?username=evil&password=pw", nil)

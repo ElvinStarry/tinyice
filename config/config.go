@@ -332,7 +332,7 @@ type Config struct {
 	WhitelistedIPs           []string         `json:"whitelisted_ips"`
 	// TrustedProxies is a list of reverse-proxy peer addresses (exact IPs or
 	// CIDRs) whose X-Forwarded-For / X-Real-IP headers we will honour for
-	// scan-detection, bans and audit logging. Leave empty when the server
+	// authentication, bans and audit logging. Leave empty when the server
 	// faces the internet directly. When populated, loopback is no longer
 	// auto-whitelisted, so ops behind a reverse proxy see real client IPs.
 	TrustedProxies []string `json:"trusted_proxies"`
@@ -465,6 +465,7 @@ func (c *Config) RemoveBannedIP(ip string) {
 		}
 	}
 }
+
 
 func HashPassword(p string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(p), 12)

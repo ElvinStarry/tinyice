@@ -39,7 +39,6 @@ func newBrowseServer(t *testing.T, roots ...string) *Server {
 		},
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	now := time.Now()
 	s.sessions["sid"] = &session{User: admin, CSRFToken: "tok", CreatedAt: now,

@@ -75,7 +75,7 @@ const S = ((globalThis as any).__accessMock ??= {
     { id: 'p_91bc', email: 'dev@pirate-fm.example', name: '', provider: 'github', requested_at: ago(26 * H) },
     { id: 'p_c20d', email: 'k.okafor@campus.example', name: 'Kelechi Okafor', provider: 'oidc', requested_at: ago(5 * 24 * H) },
   ] as MPending[],
-  bans: ['185.220.101.0/24', '198.51.100.77', '2001:db8:bad::/48'] as string[],
+  bans: ['185.220.101.0/24', '198.51.100.77'] as string[],
   whitelist: ['10.0.0.0/8'] as string[],
   tokens: [
     { id: 'dd8a01b05d0eeb7a', name: 'ci-deploy', username: 'admin', created_at: rfc(3.5 * H), last_used_at: rfc(0.2 * H), last_used_ip: '203.0.113.55', expires_at: new Date(Date.now() + 60 * 24 * H).toISOString(), prefix: 'ti_dd8a...' },
@@ -89,10 +89,6 @@ const S = ((globalThis as any).__accessMock ??= {
     { ip: '185.220.101.7', count: 14, locked: true, expires_in: '11m42s' },
     { ip: '45.155.205.233', count: 5, locked: true, expires_in: '3m9s' },
     { ip: '198.51.100.24', count: 2, locked: false, expires_in: '0s' },
-  ] as MStat[],
-  scanners: [
-    { ip: '92.118.39.14', count: 37, locked: false, expires_in: '0s' },
-    { ip: '141.98.11.22', count: 9, locked: true, expires_in: '8m31s' },
   ] as MStat[],
 })
 
@@ -201,9 +197,8 @@ const fixture: Fixture = {
       return { entries: rows.slice((page - 1) * limit, page * limit), total: rows.length, page, limit }
     } },
 
-    { method: 'GET', path: '/admin/security-stats', handle: () => ({ auth_fails: S.authFails, scanners: S.scanners }) },
+    { method: 'GET', path: '/admin/security-stats', handle: () => ({ auth_fails: S.authFails }) },
     { method: 'POST', path: '/admin/clear-auth-lockout', handle: (c) => { S.authFails = S.authFails.filter((s: MStat) => s.ip !== c.body.ip); return '' } },
-    { method: 'POST', path: '/admin/clear-scan-lockout', handle: (c) => { S.scanners = S.scanners.filter((s: MStat) => s.ip !== c.body.ip); return '' } },
 
     { method: 'GET', path: '/api/tokens', handle: () => S.tokens },
     { method: 'POST', path: '/api/tokens', handle: (c) => {

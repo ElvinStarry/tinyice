@@ -29,7 +29,6 @@ func TestDJCannotClaimInfrastructureMounts(t *testing.T) {
 		},
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	s.sessions["sid"] = &session{User: dj, CSRFToken: "tok", CreatedAt: time.Now(),
 		ExpiresAt: time.Now().Add(time.Hour), LastSeen: time.Now()}

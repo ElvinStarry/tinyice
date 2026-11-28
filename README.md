@@ -164,6 +164,15 @@ ready-to-paste encoder settings for your mount. Then sign in at **/admin**.
 
 More ingest detail: **[Streaming Sources](https://github.com/DatanoiseTV/tinyice/wiki/Streaming-Sources)**.
 
+
+### IP bans and authentication
+
+IP bans are configured manually under Admin → Security → Bans and allow list,
+or with `banned_ips` in the JSON configuration. Entries may be IP addresses or
+CIDR ranges. For a trusted reverse proxy, configure `trusted_proxies` and have
+the proxy set the client IP headers. Authentication still locks an address out
+of authentication for 15 minutes after five failures; streaming connections
+remain available.
 ---
 
 ## Stream video from OBS

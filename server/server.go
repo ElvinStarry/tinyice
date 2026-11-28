@@ -81,8 +81,6 @@ type Server struct {
 
 	certManager *autocert.Manager
 
-	scanAttempts   map[string]*scanAttempt
-	scanAttemptsMu sync.Mutex
 
 	hlsOutputs    map[string]*relay.HLSOutput
 	hlsLastAccess map[string]time.Time // last playlist/segment request per mount
@@ -203,7 +201,6 @@ func NewServer(cfg *config.Config, authLog *zap.SugaredLogger, version, commit, 
 		AuthLog:          authLog,
 		sessions:         make(map[string]*session),
 		authAttempts:     make(map[string]*authAttempt),
-		scanAttempts:     make(map[string]*scanAttempt),
 		hlsOutputs:       make(map[string]*relay.HLSOutput),
 		hlsLastAccess:    make(map[string]time.Time),
 		hlsCtx:           hlsCtx,
@@ -272,7 +269,6 @@ func (s *Server) setupRoutes() *http.ServeMux {
 	mux.HandleFunc("/admin/add-whitelisted-ip", s.handleAddWhitelistedIP)
 	mux.HandleFunc("/admin/remove-whitelisted-ip", s.handleRemoveWhitelistedIP)
 	mux.HandleFunc("/admin/clear-auth-lockout", s.handleClearAuthLockout)
-	mux.HandleFunc("/admin/clear-scan-lockout", s.handleClearScanLockout)
 	mux.HandleFunc("/admin/add-webhook", s.handleAddWebhook)
 	mux.HandleFunc("/admin/delete-webhook", s.handleDeleteWebhook)
 	mux.HandleFunc("/admin/player/toggle", s.handlePlayerToggle)

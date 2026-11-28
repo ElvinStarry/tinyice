@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Removed automatic IP bans and scan-based lockouts. Manual IP bans remain
+  available through the `banned_ips` configuration; authentication failures
+  still trigger a temporary authentication lockout.
+
 ## [2.14.0] - 2026-11-20
 
 ### Added

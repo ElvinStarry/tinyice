@@ -26,7 +26,6 @@ func hardeningServer(t *testing.T, role string) (*Server, string) {
 		Relay:        relay.NewRelay(false, nil),
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	s.sessions["sid"] = &session{User: u, CSRFToken: "tok", CreatedAt: time.Now(),
 		ExpiresAt: time.Now().Add(time.Hour), LastSeen: time.Now()}
@@ -118,7 +117,7 @@ func TestSourcePasswordFailuresLockOut(t *testing.T) {
 		w := httptest.NewRecorder()
 		s.handleSource(w, r)
 	}
-	if !s.isBanned("203.0.113.5") {
+	if s.checkAuthLimit("203.0.113.5") == nil {
 		t.Error("six failed SOURCE passwords did not lock the address out")
 	}
 }

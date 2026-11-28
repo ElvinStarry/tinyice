@@ -2244,8 +2244,9 @@ func (s *Server) apiDeleteUser(w http.ResponseWriter, r *http.Request) {
 }
 
 // ---------------------------------------------------------------------------
-// Security — Bans & Whitelist
+// Security — Whitelist
 // ---------------------------------------------------------------------------
+
 
 func (s *Server) apiGetBans(w http.ResponseWriter, r *http.Request) {
 	user, ok := s.checkAuth(r)

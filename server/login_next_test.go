@@ -31,7 +31,6 @@ func TestLoginHonoursNextAndRefusesOffSiteTargets(t *testing.T) {
 			Relay:        relay.NewRelay(false, nil),
 			sessions:     make(map[string]*session),
 			authAttempts: make(map[string]*authAttempt),
-			scanAttempts: make(map[string]*scanAttempt),
 		}
 	}
 

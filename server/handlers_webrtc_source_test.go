@@ -34,7 +34,6 @@ func newSourceOfferServer(t *testing.T) (*Server, *config.User, string, string) 
 		},
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 
 	sid, csrf := "sid-token", "csrf-token"

@@ -26,8 +26,8 @@ const MATRIX: { cap: string; route: string; superadmin: Level; admin: Level; dj:
   { cap: 'Approve or deny sign-ups', route: '/api/pending-users', superadmin: 'yes', admin: 'no', dj: 'no' },
   { cap: 'Edit bans and allow list', route: '/api/security/bans, whitelist', superadmin: 'yes', admin: 'no', dj: 'no' },
   { cap: 'Read the audit log', route: '/api/security/audit', superadmin: 'yes', admin: 'no', dj: 'no' },
-  { cap: 'See login and scan lockouts', route: '/admin/security-stats', superadmin: 'yes', admin: 'yes', dj: 'yes' },
-  { cap: 'Clear a lockout', route: '/admin/clear-*-lockout', superadmin: 'yes', admin: 'yes', dj: 'no' },
+  { cap: 'See login lockouts', route: '/admin/security-stats', superadmin: 'yes', admin: 'yes', dj: 'yes' },
+  { cap: 'Clear a lockout', route: '/admin/clear-auth-lockout', superadmin: 'yes', admin: 'yes', dj: 'no' },
   { cap: 'API keys', route: '/api/tokens', superadmin: 'yes', admin: 'own', dj: 'own' },
 ]
 

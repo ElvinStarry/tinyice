@@ -25,7 +25,6 @@ func TestListenerBothMountsDownGets404Promptly(t *testing.T) {
 		},
 		Relay:        relay.NewRelay(false, nil),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 		done:         make(chan struct{}),
 	}
 
@@ -55,7 +54,6 @@ func TestListenerReturnsWhenClientDisconnects(t *testing.T) {
 		},
 		Relay:        relay.NewRelay(false, nil),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 		done:         make(chan struct{}),
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -85,7 +83,6 @@ func TestListenerFallbackCycleDoesNotSpin(t *testing.T) {
 		},
 		Relay:        relay.NewRelay(false, nil),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 		done:         make(chan struct{}),
 	}
 	r := httptest.NewRequest(http.MethodGet, "/a", nil)

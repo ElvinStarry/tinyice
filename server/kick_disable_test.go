@@ -38,7 +38,6 @@ func TestDisabledMountRefusesListeners(t *testing.T) {
 		},
 		Relay:        relay.NewRelay(false, nil),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 		done:         make(chan struct{}),
 	}
 	s.Relay.GetOrCreateStream("/off")

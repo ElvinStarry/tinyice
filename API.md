@@ -69,7 +69,6 @@ http://localhost:8080
 | `/admin/add-whitelisted-ip` | POST | `ip` | Whitelist IP (returns JSON) |
 | `/admin/remove-whitelisted-ip` | POST | `ip` | Remove from whitelist (returns JSON) |
 | `/admin/clear-auth-lockout` | POST | `ip` | Clear auth lockout |
-| `/admin/clear-scan-lockout` | POST | `ip` | Clear scan lockout |
 | `/admin/security-stats` | GET | - | Security statistics (JSON) |
 
 ### Webhooks

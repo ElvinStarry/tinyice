@@ -384,6 +384,7 @@ func (s *Server) handleRemoveUser(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
+
 func (s *Server) handleAddBannedIP(w http.ResponseWriter, r *http.Request) {
 	if !s.isCSRFSafe(r) {
 		http.Error(w, "Forbidden", http.StatusForbidden)
@@ -510,22 +511,6 @@ func (s *Server) handleClearAuthLockout(w http.ResponseWriter, r *http.Request) 
 	http.Redirect(w, r, "/admin#tab-security", http.StatusSeeOther)
 }
 
-func (s *Server) handleClearScanLockout(w http.ResponseWriter, r *http.Request) {
-	if !s.isCSRFSafe(r) {
-		http.Error(w, "Forbidden", http.StatusForbidden)
-		return
-	}
-	user, ok := s.checkAuth(r)
-	if !ok || (user.Role != config.RoleSuperAdmin && user.Role != config.RoleAdmin) {
-		http.Error(w, "Forbidden", http.StatusForbidden)
-		return
-	}
-	ip := r.FormValue("ip")
-	s.scanAttemptsMu.Lock()
-	delete(s.scanAttempts, ip)
-	s.scanAttemptsMu.Unlock()
-	http.Redirect(w, r, "/admin#tab-security", http.StatusSeeOther)
-}
 
 func (s *Server) handleAddWebhook(w http.ResponseWriter, r *http.Request) {
 	if !s.isCSRFSafe(r) {
@@ -610,25 +595,12 @@ func (s *Server) handleGetSecurityStats(w http.ResponseWriter, r *http.Request) 
 	}
 	s.authAttemptsMu.Unlock()
 
-	scanStats := []ipStat{}
-	s.scanAttemptsMu.Lock()
-	for ip, att := range s.scanAttempts {
-		expires := "0s"
-		locked := time.Now().Before(att.LockoutBy)
-		if locked {
-			expires = time.Until(att.LockoutBy).Round(time.Second).String()
-		}
-		scanStats = append(scanStats, ipStat{ip, att.Count, locked, expires})
-	}
-	s.scanAttemptsMu.Unlock()
 
 	sort.Slice(authStats, func(i, j int) bool { return authStats[i].Count > authStats[j].Count })
-	sort.Slice(scanStats, func(i, j int) bool { return scanStats[i].Count > scanStats[j].Count })
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"auth_fails": authStats,
-		"scanners":   scanStats,
 	})
 }
 

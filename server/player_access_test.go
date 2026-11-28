@@ -25,7 +25,6 @@ func TestPlayerHandlersEnforcePerMountAccess(t *testing.T) {
 		Relay:        relay.NewRelay(false, nil),
 		sessions:     make(map[string]*session),
 		authAttempts: make(map[string]*authAttempt),
-		scanAttempts: make(map[string]*scanAttempt),
 	}
 	s.StreamerM = relay.NewStreamerManager(s.Relay, s.Config, nil)
 	s.sessions["sid"] = &session{User: dj, CSRFToken: "tok", CreatedAt: time.Now(),
